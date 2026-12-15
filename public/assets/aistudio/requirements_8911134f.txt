@@ -1,0 +1,12 @@
+streamlit
+numpy
+pandas
+scikit-learn
+xgboost
+tensorflow-cpu
+matplotlib
+requests
+websockets
+python-dotenv
+joblib
+pytest

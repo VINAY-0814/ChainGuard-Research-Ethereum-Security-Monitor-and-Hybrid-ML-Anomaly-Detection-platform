@@ -1,0 +1,6 @@
+{
+  "name": "ChainGuard Research",
+  "description": "M.Tech-grade Ethereum Security Monitor & Hybrid ML Anomaly Detection Workbench with leakage-free temporal evaluation, cold-start scoring, wallet forensics, and explainable risk attribution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
