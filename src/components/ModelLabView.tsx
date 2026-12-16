@@ -35,10 +35,10 @@ interface ModelLabViewProps {
 }
 
 const MODEL_COLORS: Record<ModelMetrics['modelId'], string> = {
-  hybrid_ensemble: '#1d4ed8',
-  gbdt_xgboost: '#0f766e',
-  temporal_bilstm: '#b45309',
-  random_forest: '#64748b',
+  hybrid_ensemble: '#3b82f6',
+  gbdt_xgboost: '#10b981',
+  temporal_bilstm: '#f59e0b',
+  random_forest: '#94a3b8',
 };
 
 export function ModelLabView({
@@ -54,7 +54,6 @@ export function ModelLabView({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedModelId, setSelectedModelId] = useState<ModelMetrics['modelId']>('hybrid_ensemble');
 
-  // What-If Sandbox state
   const [whatIf, setWhatIf] = useState({
     valueEth: 6.5,
     gasPriceRatio: 2.8,
@@ -63,7 +62,7 @@ export function ModelLabView({
     isApprovalCall: true,
     isContractCreation: false,
     isReverted: false,
-    senderTxCount: 1, // Default 1 to showcase Cold-Start Structural Scoring immediately
+    senderTxCount: 1,
     interArrivalSec: 45,
     counterpartyFanout: 0.85,
   });
@@ -71,7 +70,6 @@ export function ModelLabView({
   const selectedModel =
     experiment.models.find((m) => m.modelId === selectedModelId) || experiment.models[3];
 
-  // Unified interpolated ROC curve grid for crisp Recharts multi-series plotting
   const rocSeries = useMemo(() => {
     const grid = Array.from({ length: 21 }, (_, i) => Number((i / 20).toFixed(2)));
     const interp = (pts: ModelMetrics['rocCurve'], xTarget: number) => {
@@ -92,7 +90,6 @@ export function ModelLabView({
     });
   }, [experiment.models]);
 
-  // Unified interpolated PR curve grid
   const prSeries = useMemo(() => {
     const grid = Array.from({ length: 21 }, (_, i) => Number((i / 20).toFixed(2)));
     const interp = (pts: ModelMetrics['prCurve'], recTarget: number) => {
@@ -154,14 +151,14 @@ export function ModelLabView({
   return (
     <div className="space-y-6">
       {/* Experiment Controls & Dataset Loader */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200">
+      <section className="bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-white/[0.08]">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-50">
               Experimental Protocol & Dataset Configuration
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Active dataset: <span className="font-medium text-slate-800">{experiment.datasetName}</span> ·{' '}
+            <p className="text-xs text-slate-400 mt-0.5">
+              Active dataset: <span className="font-medium text-slate-200">{experiment.datasetName}</span> ·{' '}
               Train {experiment.trainCount} / Val {experiment.valCount} / Test {experiment.testCount} labelled records
             </p>
           </div>
@@ -177,7 +174,7 @@ export function ModelLabView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-950 bg-teal-400 hover:bg-teal-300 rounded-md transition-colors whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" />
               Upload Labelled CSV
@@ -186,7 +183,7 @@ export function ModelLabView({
               <button
                 type="button"
                 onClick={onResetDataset}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-200 bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] rounded-md transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Corpus
@@ -199,8 +196,8 @@ export function ModelLabView({
           <div
             className={`text-xs px-3 py-2 rounded-md border ${
               csvFeedback.type === 'error'
-                ? 'bg-red-50 border-red-200 text-red-800'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
             }`}
           >
             {csvFeedback.message}
@@ -208,17 +205,16 @@ export function ModelLabView({
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Split Strategy */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700 block">Validation Split Strategy</label>
-            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-md">
+            <label className="text-xs font-medium text-slate-300 block">Validation Split Strategy</label>
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#040B10] border border-teal-400/15 rounded-md">
               <button
                 type="button"
                 onClick={() => onChangeConfig({ ...config, splitStrategy: 'wallet_grouped_time' })}
                 className={`px-2 py-1.5 text-xs font-medium rounded transition-colors ${
                   config.splitStrategy === 'wallet_grouped_time'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-teal-500 text-slate-950 font-semibold'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 Wallet-Grouped
@@ -228,33 +224,32 @@ export function ModelLabView({
                 onClick={() => onChangeConfig({ ...config, splitStrategy: 'naive_time' })}
                 className={`px-2 py-1.5 text-xs font-medium rounded transition-colors ${
                   config.splitStrategy === 'naive_time'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-amber-600 text-white'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 Naive (Leaked)
               </button>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-400">
               {config.splitStrategy === 'wallet_grouped_time'
                 ? '0% wallet overlap between train and test.'
                 : `Warning: ${experiment.leakageAudit.overlappingWalletsTrainTest} test wallets leaked into training.`}
             </p>
           </div>
 
-          {/* Cold-Start Policy */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700 block">
+            <label className="text-xs font-medium text-slate-300 block">
               Cold-Start Policy (&lt;{config.minHistory} txs)
             </label>
-            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-md">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#040B10] border border-teal-400/15 rounded-md">
               <button
                 type="button"
                 onClick={() => onChangeConfig({ ...config, coldStartMode: 'structural_fallback' })}
                 className={`px-2 py-1.5 text-xs font-medium rounded transition-colors ${
                   config.coldStartMode === 'structural_fallback'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-teal-500 text-slate-950 font-semibold'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 Structural Fallback
@@ -264,26 +259,25 @@ export function ModelLabView({
                 onClick={() => onChangeConfig({ ...config, coldStartMode: 'mark_insufficient' })}
                 className={`px-2 py-1.5 text-xs font-medium rounded transition-colors ${
                   config.coldStartMode === 'mark_insufficient'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-amber-600 text-white'
+                    : 'text-slate-400 hover:text-slate-100'
                 }`}
               >
                 Mark Insufficient
               </button>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-400">
               {config.coldStartMode === 'structural_fallback'
                 ? 'Scores fresh attacker wallets using structural payload & gas features.'
                 : 'Reproduces original MIN_HISTORY blind spot (drops fresh wallets).'}
             </p>
           </div>
 
-          {/* Sequence Window & Ensemble Weight */}
           <div className="space-y-2.5">
             <div>
               <div className="flex justify-between text-xs">
-                <span className="font-medium text-slate-700">Temporal Window (W)</span>
-                <span className="font-mono tabular-nums text-slate-900">{config.sequenceWindow} txs</span>
+                <span className="font-medium text-slate-300">Temporal Window (W)</span>
+                <span className="font-mono tabular-nums text-slate-100">{config.sequenceWindow} txs</span>
               </div>
               <input
                 type="range"
@@ -292,13 +286,13 @@ export function ModelLabView({
                 step={1}
                 value={config.sequenceWindow}
                 onChange={(e) => onChangeConfig({ ...config, sequenceWindow: Number(e.target.value) })}
-                className="w-full accent-blue-700 mt-1"
+                className="w-full accent-blue-500 mt-1"
               />
             </div>
             <div>
               <div className="flex justify-between text-xs">
-                <span className="font-medium text-slate-700">GBDT / Temporal Weight</span>
-                <span className="font-mono tabular-nums text-slate-900">
+                <span className="font-medium text-slate-300">GBDT / Temporal Weight</span>
+                <span className="font-mono tabular-nums text-slate-100">
                   {Math.round(config.gbdtWeight * 100)}% / {Math.round((1 - config.gbdtWeight) * 100)}%
                 </span>
               </div>
@@ -309,15 +303,14 @@ export function ModelLabView({
                 step={0.05}
                 value={config.gbdtWeight}
                 onChange={(e) => onChangeConfig({ ...config, gbdtWeight: Number(e.target.value) })}
-                className="w-full accent-blue-700 mt-1"
+                className="w-full accent-blue-500 mt-1"
               />
             </div>
           </div>
 
-          {/* Calibration & Thresholds */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-700">Platt Calibration</label>
+              <label className="text-xs font-medium text-slate-300">Platt Calibration</label>
               <button
                 type="button"
                 onClick={() =>
@@ -325,28 +318,28 @@ export function ModelLabView({
                 }
                 className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors ${
                   config.calibrationEnabled
-                    ? 'bg-blue-700 text-white border-blue-700'
-                    : 'bg-white text-slate-600 border-slate-300'
+                    ? 'bg-teal-500 text-slate-950 font-semibold border-blue-500'
+                    : 'bg-white/[0.03] text-slate-300 border-white/10'
                 }`}
               >
                 {config.calibrationEnabled ? 'Enabled' : 'Disabled'}
               </button>
             </div>
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-700">PR-Curve Auto Thresholds</label>
+              <label className="text-xs font-medium text-slate-300">PR-Curve Auto Thresholds</label>
               <button
                 type="button"
                 onClick={() => onChangeConfig({ ...config, autoThresholds: !config.autoThresholds })}
                 className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors ${
                   config.autoThresholds
-                    ? 'bg-blue-700 text-white border-blue-700'
-                    : 'bg-white text-slate-600 border-slate-300'
+                    ? 'bg-teal-500 text-slate-950 font-semibold border-blue-500'
+                    : 'bg-white/[0.03] text-slate-300 border-white/10'
                 }`}
               >
                 {config.autoThresholds ? 'Auto PR' : 'Manual'}
               </button>
             </div>
-            <div className="text-[11px] font-mono tabular-nums text-slate-600">
+            <div className="text-[11px] font-mono tabular-nums text-slate-400">
               Active cutoffs: Med ≥ {(experiment.mediumThreshold * 100).toFixed(0)}% · High ≥{' '}
               {(experiment.highThreshold * 100).toFixed(0)}%
             </div>
@@ -355,19 +348,19 @@ export function ModelLabView({
       </section>
 
       {/* 4-Model Comparative Benchmark Table */}
-      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <section className="bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-50">
               Held-Out Test Set Benchmarks (4 Architectures)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Click any model row to inspect its Confusion Matrix and Calibration Reliability Diagram below
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-slate-500">
+          <span className="text-xs font-mono tabular-nums text-slate-400">
             Leakage audit F1 delta (Naive − Grouped):{' '}
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-slate-100">
               {experiment.leakageAudit.f1InflationGap >= 0 ? '+' : ''}
               {(experiment.leakageAudit.f1InflationGap * 100).toFixed(1)}%
             </span>
@@ -377,7 +370,7 @@ export function ModelLabView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr className="border-b border-white/[0.08] bg-white/[0.02] text-xs font-medium text-slate-400">
                 <th className="py-2.5 px-4">Model Architecture</th>
                 <th className="py-2.5 px-3 text-right">Accuracy</th>
                 <th className="py-2.5 px-3 text-right">Precision</th>
@@ -390,7 +383,7 @@ export function ModelLabView({
                 <th className="py-2.5 px-4 text-right">Cold-Start Recall</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
+            <tbody className="divide-y divide-white/[0.06] text-xs">
               {experiment.models.map((m) => {
                 const isSelected = m.modelId === selectedModel.modelId;
                 return (
@@ -398,43 +391,43 @@ export function ModelLabView({
                     key={m.modelId}
                     onClick={() => setSelectedModelId(m.modelId)}
                     className={`cursor-pointer transition-colors ${
-                      isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-blue-500/15' : 'hover:bg-white/[0.04]'
                     }`}
                   >
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">{m.modelName}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">{m.architectureNote}</div>
+                      <div className="font-semibold text-slate-50">{m.modelName}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">{m.architectureNote}</div>
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-800">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-200">
                       {(m.accuracy * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-800">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-200">
                       {(m.precision * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-800">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-200">
                       {(m.recall * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-slate-900">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-slate-50">
                       {(m.f1 * 100).toFixed(1)}%
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-blue-700">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-blue-400">
                       {m.rocAuc.toFixed(3)}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-blue-700">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-blue-400">
                       {m.prAuc.toFixed(3)}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-300">
                       {m.brierScore.toFixed(3)}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-700">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-slate-300">
                       {m.ece.toFixed(3)}
                     </td>
                     <td className="py-3 px-4 text-right font-mono tabular-nums">
                       <span
                         className={
                           m.coldStartRecall >= 0.7
-                            ? 'text-emerald-700 font-semibold'
-                            : 'text-red-700 font-semibold'
+                            ? 'text-emerald-400 font-semibold'
+                            : 'text-red-400 font-semibold'
                         }
                       >
                         {(m.coldStartRecall * 100).toFixed(0)}% ({m.coldStartCaught}/{m.coldStartTotal})
@@ -450,24 +443,32 @@ export function ModelLabView({
 
       {/* ROC & PR Curves */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-slate-200 rounded-lg p-5">
-          <h3 className="text-sm font-semibold text-slate-900">ROC Curve Comparison</h3>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">
+        <section className="bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-slate-50">ROC Curve Comparison</h3>
+          <p className="text-xs text-slate-400 mt-0.5 mb-4">
             True Positive Rate vs. False Positive Rate across thresholds
           </p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={rocSeries} margin={{ top: 5, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="fpr" type="number" domain={[0, 1]} tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '6px' }} />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="fpr" type="number" domain={[0, 1]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#06131B',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                    fontSize: '12px',
+                    borderRadius: '6px',
+                    color: '#f8fafc',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px', color: '#cbd5e1' }} />
                 <Line
                   type="linear"
                   dataKey="baseline"
                   name="Random (0.50)"
-                  stroke="#cbd5e1"
+                  stroke="#475569"
                   strokeDasharray="4 4"
                   dot={false}
                 />
@@ -487,19 +488,27 @@ export function ModelLabView({
           </div>
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-lg p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Precision-Recall Curve Comparison</h3>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">
+        <section className="bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-slate-50">Precision-Recall Curve Comparison</h3>
+          <p className="text-xs text-slate-400 mt-0.5 mb-4">
             Preferred metric for class-imbalanced blockchain fraud detection
           </p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={prSeries} margin={{ top: 5, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="recall" type="number" domain={[0, 1]} tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '6px' }} />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="recall" type="number" domain={[0, 1]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#06131B',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                    fontSize: '12px',
+                    borderRadius: '6px',
+                    color: '#f8fafc',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px', color: '#cbd5e1' }} />
                 {experiment.models.map((m) => (
                   <Line
                     key={m.modelId}
@@ -519,58 +528,58 @@ export function ModelLabView({
 
       {/* Confusion Matrix, Calibration Diagram & Global Feature Importance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-4 bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+        <section className="lg:col-span-4 bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5 flex flex-col justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-50">
               Confusion Matrix — {selectedModel.modelName}
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Evaluated at High threshold ≥ {(experiment.highThreshold * 100).toFixed(0)}%
             </p>
 
             <div className="grid grid-cols-2 gap-3 mt-5">
-              <div className="p-4 rounded-md bg-emerald-50/70 border border-emerald-200">
-                <div className="text-[11px] font-medium text-emerald-800">True Negative (TN)</div>
-                <div className="text-2xl font-mono tabular-nums font-semibold text-emerald-900 mt-1">
+              <div className="p-4 rounded-md bg-emerald-500/10 border border-emerald-500/25">
+                <div className="text-[11px] font-medium text-emerald-300">True Negative (TN)</div>
+                <div className="text-2xl font-mono tabular-nums font-semibold text-emerald-200 mt-1">
                   {tn}
                 </div>
-                <div className="text-[11px] text-emerald-700 mt-0.5">Benign correctly cleared</div>
+                <div className="text-[11px] text-emerald-400/80 mt-0.5">Benign correctly cleared</div>
               </div>
-              <div className="p-4 rounded-md bg-amber-50/70 border border-amber-200">
-                <div className="text-[11px] font-medium text-amber-800">False Positive (FP)</div>
-                <div className="text-2xl font-mono tabular-nums font-semibold text-amber-900 mt-1">
+              <div className="p-4 rounded-md bg-amber-500/10 border border-amber-500/25">
+                <div className="text-[11px] font-medium text-amber-300">False Positive (FP)</div>
+                <div className="text-2xl font-mono tabular-nums font-semibold text-amber-200 mt-1">
                   {fp}
                 </div>
-                <div className="text-[11px] text-amber-700 mt-0.5">Benign flagged as illicit</div>
+                <div className="text-[11px] text-amber-400/80 mt-0.5">Benign flagged as illicit</div>
               </div>
-              <div className="p-4 rounded-md bg-red-50/70 border border-red-200">
-                <div className="text-[11px] font-medium text-red-800">False Negative (FN)</div>
-                <div className="text-2xl font-mono tabular-nums font-semibold text-red-900 mt-1">
+              <div className="p-4 rounded-md bg-red-500/10 border border-red-500/25">
+                <div className="text-[11px] font-medium text-red-300">False Negative (FN)</div>
+                <div className="text-2xl font-mono tabular-nums font-semibold text-red-200 mt-1">
                   {fn}
                 </div>
-                <div className="text-[11px] text-red-700 mt-0.5">Illicit missed by cutoff</div>
+                <div className="text-[11px] text-red-400/80 mt-0.5">Illicit missed by cutoff</div>
               </div>
-              <div className="p-4 rounded-md bg-blue-50/70 border border-blue-200">
-                <div className="text-[11px] font-medium text-blue-800">True Positive (TP)</div>
-                <div className="text-2xl font-mono tabular-nums font-semibold text-blue-900 mt-1">
+              <div className="p-4 rounded-md bg-blue-500/10 border border-blue-500/25">
+                <div className="text-[11px] font-medium text-blue-300">True Positive (TP)</div>
+                <div className="text-2xl font-mono tabular-nums font-semibold text-blue-200 mt-1">
                   {tp}
                 </div>
-                <div className="text-[11px] text-blue-700 mt-0.5">Illicit accurately caught</div>
+                <div className="text-[11px] text-blue-400/80 mt-0.5">Illicit accurately caught</div>
               </div>
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-slate-200 text-xs text-slate-600 flex justify-between font-mono tabular-nums">
+          <div className="pt-4 mt-4 border-t border-white/[0.08] text-xs text-slate-400 flex justify-between font-mono tabular-nums">
             <span>Specificity: {((tn / Math.max(1, tn + fp)) * 100).toFixed(1)}%</span>
             <span>FPR: {((fp / Math.max(1, tn + fp)) * 100).toFixed(1)}%</span>
           </div>
         </section>
 
-        <section className="lg:col-span-4 bg-white border border-slate-200 rounded-lg p-5">
-          <h3 className="text-sm font-semibold text-slate-900">
+        <section className="lg:col-span-4 bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-slate-50">
             Calibration Reliability Diagram
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">
+          <p className="text-xs text-slate-400 mt-0.5 mb-4">
             Predicted probability vs. empirical illicit rate (ECE {selectedModel.ece.toFixed(3)})
           </p>
           <div className="h-56 w-full">
@@ -579,16 +588,24 @@ export function ModelLabView({
                 data={selectedModel.calibrationBins}
                 margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="binLabel" tick={{ fontSize: 10, fill: '#64748b' }} />
-                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '6px' }} />
-                <ReferenceLine y={0.5} stroke="#e2e8f0" strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis dataKey="binLabel" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#06131B',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                    fontSize: '12px',
+                    borderRadius: '6px',
+                    color: '#f8fafc',
+                  }}
+                />
+                <ReferenceLine y={0.5} stroke="rgba(255,255,255,0.12)" strokeDasharray="3 3" />
                 <Line
                   type="monotone"
                   dataKey="meanPredicted"
                   name="Mean Predicted"
-                  stroke="#94a3b8"
+                  stroke="#64748b"
                   strokeDasharray="4 4"
                   strokeWidth={1.8}
                   dot={{ r: 2.5 }}
@@ -597,18 +614,18 @@ export function ModelLabView({
                   type="monotone"
                   dataKey="fractionPositive"
                   name="Observed Positive Rate"
-                  stroke="#1d4ed8"
-                  strokeWidth={2.2}
-                  dot={{ r: 3.5, fill: '#1d4ed8' }}
+                  stroke="#3b82f6"
+                  strokeWidth={2.4}
+                  dot={{ r: 3.5, fill: '#3b82f6' }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="lg:col-span-4 bg-white border border-slate-200 rounded-lg p-5">
-          <h3 className="text-sm font-semibold text-slate-900">Global Permutation Importance</h3>
-          <p className="text-xs text-slate-500 mt-0.5 mb-3">
+        <section className="lg:col-span-4 bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-slate-50">Global Permutation Importance</h3>
+          <p className="text-xs text-slate-400 mt-0.5 mb-3">
             Blue = Structural (Cold-Start) · Slate = Temporal Sequence
           </p>
           <div className="h-56 w-full">
@@ -618,20 +635,28 @@ export function ModelLabView({
                 layout="vertical"
                 margin={{ top: 4, right: 14, left: 6, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                <XAxis type="number" domain={[0, 1]} tick={{ fontSize: 10, fill: '#64748b' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
+                <XAxis type="number" domain={[0, 1]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
                 <YAxis
                   type="category"
                   dataKey="label"
                   width={136}
-                  tick={{ fontSize: 10, fill: '#334155' }}
+                  tick={{ fontSize: 10, fill: '#cbd5e1' }}
                 />
-                <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '6px' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#06131B',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                    fontSize: '12px',
+                    borderRadius: '6px',
+                    color: '#f8fafc',
+                  }}
+                />
                 <Bar dataKey="importance" name="Normalized Drop" radius={[0, 3, 3, 0]}>
                   {experiment.featureImportances.slice(0, 8).map((item) => (
                     <Cell
                       key={item.featureKey}
-                      fill={item.group === 'Structural (Cold-Start)' ? '#1d4ed8' : '#475569'}
+                      fill={item.group === 'Structural (Cold-Start)' ? '#3b82f6' : '#64748b'}
                     />
                   ))}
                 </Bar>
@@ -642,14 +667,14 @@ export function ModelLabView({
       </div>
 
       {/* Interactive What-If Inference Sandbox */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5">
-        <div className="flex items-center gap-2 pb-4 border-b border-slate-200">
-          <SlidersHorizontal className="w-4 h-4 text-blue-700" />
+      <section className="bg-[#08151E]/80 backdrop-blur-md border border-teal-400/15 rounded-lg p-5">
+        <div className="flex items-center gap-2 pb-4 border-b border-white/[0.08]">
+          <SlidersHorizontal className="w-4 h-4 text-blue-400" />
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-50">
               Interactive Single-Transaction Inference & Cold-Start Sandbox
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-400">
               Adjust on-chain features or set Prior Wallet Txs below {config.minHistory} to test the live cold-start fallback and XAI attribution
             </p>
           </div>
@@ -659,8 +684,8 @@ export function ModelLabView({
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <label className="space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-700 font-medium">Transfer Value (ETH)</span>
-                <span className="font-mono tabular-nums text-slate-900">{whatIf.valueEth.toFixed(2)} ETH</span>
+                <span className="text-slate-300 font-medium">Transfer Value (ETH)</span>
+                <span className="font-mono tabular-nums text-slate-100">{whatIf.valueEth.toFixed(2)} ETH</span>
               </div>
               <input
                 type="range"
@@ -669,14 +694,14 @@ export function ModelLabView({
                 step={0.25}
                 value={whatIf.valueEth}
                 onChange={(e) => setWhatIf({ ...whatIf, valueEth: Number(e.target.value) })}
-                className="w-full accent-blue-700"
+                className="w-full accent-blue-500"
               />
             </label>
 
             <label className="space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-700 font-medium">Gas Price / Baseline Ratio</span>
-                <span className="font-mono tabular-nums text-slate-900">{whatIf.gasPriceRatio.toFixed(1)}×</span>
+                <span className="text-slate-300 font-medium">Gas Price / Baseline Ratio</span>
+                <span className="font-mono tabular-nums text-slate-100">{whatIf.gasPriceRatio.toFixed(1)}×</span>
               </div>
               <input
                 type="range"
@@ -685,14 +710,14 @@ export function ModelLabView({
                 step={0.1}
                 value={whatIf.gasPriceRatio}
                 onChange={(e) => setWhatIf({ ...whatIf, gasPriceRatio: Number(e.target.value) })}
-                className="w-full accent-blue-700"
+                className="w-full accent-blue-500"
               />
             </label>
 
             <label className="space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-700 font-medium">Calldata Entropy (bits)</span>
-                <span className="font-mono tabular-nums text-slate-900">{whatIf.calldataEntropy.toFixed(1)}</span>
+                <span className="text-slate-300 font-medium">Calldata Entropy (bits)</span>
+                <span className="font-mono tabular-nums text-slate-100">{whatIf.calldataEntropy.toFixed(1)}</span>
               </div>
               <input
                 type="range"
@@ -701,14 +726,14 @@ export function ModelLabView({
                 step={0.1}
                 value={whatIf.calldataEntropy}
                 onChange={(e) => setWhatIf({ ...whatIf, calldataEntropy: Number(e.target.value) })}
-                className="w-full accent-blue-700"
+                className="w-full accent-blue-500"
               />
             </label>
 
             <label className="space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-700 font-medium">Prior Wallet Transactions</span>
-                <span className="font-mono tabular-nums text-slate-900">{whatIf.senderTxCount}</span>
+                <span className="text-slate-300 font-medium">Prior Wallet Transactions</span>
+                <span className="font-mono tabular-nums text-slate-100">{whatIf.senderTxCount}</span>
               </div>
               <input
                 type="range"
@@ -717,14 +742,14 @@ export function ModelLabView({
                 step={1}
                 value={whatIf.senderTxCount}
                 onChange={(e) => setWhatIf({ ...whatIf, senderTxCount: Number(e.target.value) })}
-                className="w-full accent-blue-700"
+                className="w-full accent-blue-500"
               />
             </label>
 
             <label className="space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-700 font-medium">Inter-Arrival Time (s)</span>
-                <span className="font-mono tabular-nums text-slate-900">{whatIf.interArrivalSec}s</span>
+                <span className="text-slate-300 font-medium">Inter-Arrival Time (s)</span>
+                <span className="font-mono tabular-nums text-slate-100">{whatIf.interArrivalSec}s</span>
               </div>
               <input
                 type="range"
@@ -733,81 +758,81 @@ export function ModelLabView({
                 step={10}
                 value={whatIf.interArrivalSec}
                 onChange={(e) => setWhatIf({ ...whatIf, interArrivalSec: Number(e.target.value) })}
-                className="w-full accent-blue-700"
+                className="w-full accent-blue-500"
               />
             </label>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <label className="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={whatIf.isApprovalCall}
                   onChange={(e) => setWhatIf({ ...whatIf, isApprovalCall: e.target.checked })}
-                  className="accent-blue-700"
+                  className="accent-blue-500"
                 />
                 ERC-20 Approval
               </label>
-              <label className="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={whatIf.isContractCreation}
                   onChange={(e) => setWhatIf({ ...whatIf, isContractCreation: e.target.checked })}
-                  className="accent-blue-700"
+                  className="accent-blue-500"
                 />
                 Contract Deploy
               </label>
-              <label className="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={whatIf.isReverted}
                   onChange={(e) => setWhatIf({ ...whatIf, isReverted: e.target.checked })}
-                  className="accent-blue-700"
+                  className="accent-blue-500"
                 />
                 Reverted
               </label>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
+          <div className="lg:col-span-5 bg-[#040B10] border border-teal-400/15 rounded-md p-4 space-y-3">
             <div className="flex items-baseline justify-between">
               <div>
-                <div className="text-xs text-slate-500">Live Ensemble Verdict</div>
+                <div className="text-xs text-slate-400">Live Ensemble Verdict</div>
                 <div className={`text-2xl font-mono tabular-nums mt-0.5 ${riskTextClass(whatIfOutput.riskCategory)}`}>
                   {whatIfOutput.riskScore !== null
                     ? `${(whatIfOutput.riskScore * 100).toFixed(1)}% · ${whatIfOutput.riskCategory}`
                     : 'Insufficient Data'}
                 </div>
               </div>
-              <div className="text-right text-xs text-slate-600">
+              <div className="text-right text-xs text-slate-400">
                 <div>Pathway</div>
-                <div className="font-semibold text-slate-900">{whatIfOutput.pathway}</div>
+                <div className="font-semibold text-slate-100">{whatIfOutput.pathway}</div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-xs font-mono tabular-nums">
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.08] text-xs font-mono tabular-nums text-slate-200">
               <div>
-                <span className="text-slate-500 block font-sans">RF</span>
+                <span className="text-slate-400 block font-sans">RF</span>
                 {(whatIfOutput.rfScore * 100).toFixed(1)}%
               </div>
               <div>
-                <span className="text-slate-500 block font-sans">GBDT</span>
+                <span className="text-slate-400 block font-sans">GBDT</span>
                 {(whatIfOutput.gbdtScore * 100).toFixed(1)}%
               </div>
               <div>
-                <span className="text-slate-500 block font-sans">Temporal</span>
+                <span className="text-slate-400 block font-sans">Temporal</span>
                 {(whatIfOutput.temporalScore * 100).toFixed(1)}%
               </div>
             </div>
 
             {whatIfOutput.attributions.length > 0 && (
-              <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                <div className="text-[11px] font-medium text-slate-500">Top Local Drivers</div>
+              <div className="pt-2 border-t border-white/[0.08] space-y-1.5">
+                <div className="text-[11px] font-medium text-slate-400">Top Local Drivers</div>
                 {whatIfOutput.attributions.slice(0, 4).map((a) => (
                   <div key={a.featureKey} className="flex justify-between text-xs">
-                    <span className="text-slate-700 truncate pr-2">{a.label}</span>
+                    <span className="text-slate-300 truncate pr-2">{a.label}</span>
                     <span
                       className={`font-mono tabular-nums shrink-0 ${
-                        a.contribution >= 0 ? 'text-red-700 font-semibold' : 'text-emerald-700 font-semibold'
+                        a.contribution >= 0 ? 'text-red-400 font-semibold' : 'text-emerald-400 font-semibold'
                       }`}
                     >
                       {a.contribution >= 0 ? '+' : ''}
